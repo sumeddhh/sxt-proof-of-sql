@@ -119,4 +119,22 @@ mod timezone_parsing_tests {
             PoSQLTimestampError::InvalidTimezone { timezone: _ }
         ));
     }
+
+    #[test]
+    fn we_can_parse_common_utc_aliases_case_insensitively() {
+        for input in ["utc", "z", "00:00", "+00:00", "0:00", "+0:00"] {
+            let timezone_as_str: Option<Arc<str>> = Some(input.into());
+            let timezone = PoSQLTimeZone::try_from(&timezone_as_str).unwrap();
+            assert_eq!(timezone, PoSQLTimeZone::utc(), "input: {input}");
+        }
+    }
+
+    #[test]
+    fn we_return_invalid_timezone_offset_when_hour_or_minute_is_not_numeric() {
+        for input in ["+ab:00", "-01:xy"] {
+            let timezone_as_str: Option<Arc<str>> = Some(input.into());
+            let timezone_err = PoSQLTimeZone::try_from(&timezone_as_str).unwrap_err();
+            assert_eq!(timezone_err, PoSQLTimestampError::InvalidTimezoneOffset);
+        }
+    }
 }

@@ -38,3 +38,29 @@ impl From<PoSQLTimestampError> for String {
         error.to_string()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::PoSQLTimestampError;
+
+    #[test]
+    fn timestamp_errors_convert_to_their_display_string() {
+        let invalid_timezone = String::from(PoSQLTimestampError::InvalidTimezone {
+            timezone: "MARS".to_string(),
+        });
+        assert_eq!(invalid_timezone, "invalid timezone string: MARS");
+
+        let invalid_offset = String::from(PoSQLTimestampError::InvalidTimezoneOffset);
+        assert_eq!(invalid_offset, "invalid timezone offset");
+
+        let invalid_time_unit = String::from(PoSQLTimestampError::InvalidTimeUnit {
+            error: "bad unit".to_string(),
+        });
+        assert_eq!(invalid_time_unit, "Invalid time unit");
+
+        let unsupported_precision = String::from(PoSQLTimestampError::UnsupportedPrecision {
+            error: "42".to_string(),
+        });
+        assert_eq!(unsupported_precision, "Unsupported precision for timestamp: 42");
+    }
+}
