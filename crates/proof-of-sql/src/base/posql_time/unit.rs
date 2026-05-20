@@ -59,6 +59,7 @@ impl fmt::Display for PoSQLTimeUnit {
 mod time_unit_tests {
     use super::*;
     use crate::base::posql_time::PoSQLTimestampError;
+    use alloc::format;
 
     #[test]
     fn test_valid_precisions() {
@@ -79,6 +80,21 @@ mod time_unit_tests {
                 result,
                 Err(PoSQLTimestampError::UnsupportedPrecision { .. })
             ));
+        }
+    }
+
+    #[test]
+    fn unit_display_and_precision_round_trip() {
+        let cases = [
+            (PoSQLTimeUnit::Second, 0_u64, "seconds (precision: 0)"),
+            (PoSQLTimeUnit::Millisecond, 3_u64, "milliseconds (precision: 3)"),
+            (PoSQLTimeUnit::Microsecond, 6_u64, "microseconds (precision: 6)"),
+            (PoSQLTimeUnit::Nanosecond, 9_u64, "nanoseconds (precision: 9)"),
+        ];
+
+        for (unit, precision, expected_display) in cases {
+            assert_eq!(u64::from(unit), precision);
+            assert_eq!(format!("{unit}"), expected_display);
         }
     }
 }
